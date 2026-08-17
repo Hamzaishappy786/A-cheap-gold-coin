@@ -1,0 +1,1211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>A Cheap Gold Coin</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32' fill='%23080808'/%3E%3Ccircle cx='32' cy='32' r='26' fill='none' stroke='%23C8A84B' stroke-width='2'/%3E%3Ccircle cx='32' cy='32' r='20' fill='none' stroke='%23C8A84B' stroke-width='0.8' stroke-dasharray='2 3'/%3E%3Ctext x='32' y='38' font-family='Georgia,serif' font-size='22' font-weight='700' fill='%23C8A84B' text-anchor='middle'%3E%E2%82%A8%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,600;0,700;1,300;1,600&family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --ink:        #080808;
+      --gold:       #C8A84B;
+      --paper:      #EDE4CC;
+      --paper-dim:  rgba(237,228,204,0.62);
+      --paper-mute: rgba(237,228,204,0.32);
+      --rule:       rgba(200,168,75,0.22);
+      --rule-solid: rgba(200,168,75,0.55);
+      --gold-wash:  rgba(200,168,75,0.07);
+
+      --f-display: 'Cormorant Garamond', Georgia, serif;
+      --f-mono:    'DM Mono', 'Courier New', monospace;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--ink);
+      color: var(--paper);
+      font-family: var(--f-mono);
+      font-size: 13px;
+      line-height: 1.6;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+    }
+
+    /* ─── SCROLLBAR ─────────────────────────────── */
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: var(--ink); }
+    ::-webkit-scrollbar-thumb { background: var(--rule-solid); }
+
+    /* ─── UTILITY ───────────────────────────────── */
+    .label {
+      font-family: var(--f-mono);
+      font-size: 10px;
+      font-weight: 400;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--gold);
+    }
+    .rule-h { width: 100%; height: 1px; background: var(--rule); }
+    a { color: inherit; text-decoration: none; }
+    button { font-family: var(--f-mono); cursor: pointer; }
+
+    /* ─── NAV ───────────────────────────────────── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 200;
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 0 40px;
+      height: 52px;
+      border-bottom: 1px solid var(--rule);
+      background: rgba(8,8,8,0.94);
+      backdrop-filter: blur(6px);
+    }
+    .nav-id {
+      font-family: var(--f-display);
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      color: var(--gold);
+    }
+    .nav-links { display: flex; gap: 28px; list-style: none; }
+    .nav-links a {
+      font-size: 10px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--paper-mute);
+      transition: color 120ms ease-out;
+    }
+    .nav-links a:hover { color: var(--gold); }
+    .nav-links a:focus-visible { outline: 1px solid var(--gold); outline-offset: 3px; }
+
+    /* ─── HERO ──────────────────────────────────── */
+    #hero {
+      position: relative;
+      height: 100svh; min-height: 560px;
+      display: grid;
+      grid-template-columns: 55fr 45fr;
+      align-items: flex-end;
+      padding: 0 40px 56px;
+      overflow: hidden;
+    }
+    #hero-video {
+      position: absolute; inset: 0;
+      width: 100%; height: 100%;
+      object-fit: cover;
+      opacity: 0.28;
+    }
+    .hero-scrim {
+      position: absolute; inset: 0;
+      background: linear-gradient(to top, #080808 0%, rgba(8,8,8,0.5) 55%, transparent 100%);
+    }
+    .hero-left { position: relative; z-index: 2; }
+    .hero-eyebrow {
+      display: inline-flex; align-items: center; gap: 10px;
+      font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase;
+      color: var(--gold); margin-bottom: 24px;
+      border-left: 2px solid var(--gold); padding-left: 10px;
+    }
+    .hero-title {
+      font-family: var(--f-display);
+      font-size: clamp(72px, 10.5vw, 140px);
+      font-weight: 700;
+      line-height: 0.88;
+      letter-spacing: -0.025em;
+      color: var(--paper);
+    }
+    .hero-title .accent { color: var(--gold); }
+
+    .hero-right {
+      position: relative; z-index: 2;
+      display: flex; flex-direction: column;
+      align-items: flex-end; justify-content: flex-end;
+      gap: 28px; padding-left: 32px;
+    }
+    .hero-tagline {
+      font-family: var(--f-display);
+      font-style: italic;
+      font-size: clamp(17px, 2.1vw, 24px);
+      font-weight: 300; line-height: 1.45;
+      color: var(--paper-dim);
+      text-align: right; max-width: 300px;
+    }
+    .hero-cta {
+      display: inline-block;
+      padding: 11px 26px;
+      border: 1px solid var(--gold);
+      color: var(--gold);
+      font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase;
+      transition: background 120ms ease-out, color 120ms ease-out;
+    }
+    .hero-cta:hover { background: var(--gold); color: var(--ink); }
+    .hero-cta:focus-visible { outline: 1px solid var(--paper); outline-offset: 3px; }
+
+    .scroll-indicator {
+      position: absolute; bottom: 28px; left: 50%;
+      transform: translateX(-50%);
+      z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 6px;
+    }
+    .scroll-indicator span { font-size: 9px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--paper-mute); }
+    .scroll-tick {
+      width: 1px; height: 36px; background: var(--rule-solid);
+      transform-origin: top;
+      animation: tickDrop 1.6s ease-in-out infinite;
+    }
+    @keyframes tickDrop {
+      0%   { transform: scaleY(0); opacity: 1; }
+      100% { transform: scaleY(1); opacity: 0; }
+    }
+
+    /* ─── SHARED SECTION BASE ────────────────────── */
+    .band { border-top: 1px solid var(--rule); }
+
+    /* ─── BOOK BAND ─────────────────────────────── */
+    #book {
+      display: grid;
+      grid-template-columns: 5fr 7fr;
+    }
+    .book-cover-col {
+      border-right: 1px solid var(--rule);
+      padding: 64px 40px;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      gap: 24px;
+    }
+    .cover-wrap {
+      position: relative;
+      width: 200px;
+      perspective: 900px;
+    }
+    .cover-img {
+      width: 100%; display: block;
+      box-shadow: 12px 20px 48px rgba(0,0,0,0.75);
+      transition: transform 180ms ease-out;
+    }
+    /* fallback if no image */
+    .cover-fallback {
+      display: none;
+      width: 200px; height: 300px;
+      background: #0e0e0e;
+      border: 1px solid var(--rule-solid);
+      align-items: center; justify-content: center;
+      flex-direction: column; gap: 12px;
+      box-shadow: 12px 20px 48px rgba(0,0,0,0.75);
+      transition: transform 180ms ease-out;
+    }
+    .cover-fallback span {
+      font-size: 9px; letter-spacing: 0.15em; text-transform: uppercase;
+      color: var(--paper-mute); text-align: center; padding: 0 16px;
+    }
+    .cover-note {
+      font-size: 10px; letter-spacing: 0.1em;
+      color: var(--paper-mute); text-align: center;
+      max-width: 160px; line-height: 1.5;
+    }
+
+    .book-meta-col {
+      padding: 64px 48px;
+      display: grid;
+      grid-template-rows: auto auto 1fr auto;
+      gap: 36px;
+    }
+    .book-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; }
+    .book-title-block {}
+    .book-title {
+      font-family: var(--f-display);
+      font-size: clamp(34px, 3.8vw, 52px);
+      font-weight: 700; line-height: 1;
+      color: var(--paper);
+    }
+    .book-title .g { color: var(--gold); }
+    .book-author { margin-top: 10px; font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold); }
+
+    .book-dossier {
+      border: 1px solid var(--rule);
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 1px; background: var(--rule);
+      align-self: flex-start;
+      min-width: 148px; flex-shrink: 0;
+    }
+    .dossier-cell {
+      background: var(--ink);
+      padding: 10px 14px;
+    }
+    .dossier-cell .dl { font-size: 9px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--paper-mute); }
+    .dossier-cell .dv {
+      font-family: var(--f-display); font-size: 18px; font-weight: 600;
+      color: var(--gold); margin-top: 2px; line-height: 1;
+    }
+    .dossier-cell .dv.sm { font-size: 13px; letter-spacing: 0.04em; margin-top: 4px; }
+
+    .book-hook {
+      font-family: var(--f-display); font-style: italic;
+      font-size: clamp(18px, 2.2vw, 26px);
+      font-weight: 300; line-height: 1.4;
+      color: var(--paper-dim);
+      border-left: 2px solid var(--gold);
+      padding-left: 20px;
+    }
+    .book-tags { display: flex; gap: 6px; flex-wrap: wrap; }
+    .tag {
+      font-size: 9px; letter-spacing: 0.14em; text-transform: uppercase;
+      padding: 5px 10px;
+      border: 1px solid var(--rule-solid);
+      color: var(--gold);
+      transition: background 120ms ease-out, color 120ms ease-out;
+    }
+    .tag:hover { background: var(--gold); color: var(--ink); }
+
+    /* ─── STORY BAND ─────────────────────────────── */
+    #story {
+      display: grid;
+      grid-template-columns: 28fr 4fr 68fr;
+      padding: 72px 0;
+    }
+    .story-label-col {
+      padding: 0 0 0 40px;
+      display: flex; flex-direction: column; justify-content: space-between;
+      border-right: 1px solid var(--rule);
+    }
+    .story-label-col .label { white-space: nowrap; }
+    .story-ghost {
+      font-family: var(--f-display);
+      font-size: 96px; font-weight: 700;
+      color: var(--gold); opacity: 0.06;
+      line-height: 1; user-select: none;
+      writing-mode: vertical-rl;
+      text-orientation: mixed;
+      transform: rotate(180deg);
+    }
+    .story-gap { border-right: 1px solid var(--rule); }
+    .story-text {
+      padding: 0 48px;
+    }
+    .story-opener {
+      font-family: var(--f-display);
+      font-size: clamp(24px, 3vw, 38px);
+      font-weight: 600; line-height: 1.2; text-wrap: balance;
+      color: var(--paper); margin-bottom: 32px;
+    }
+    .story-body p {
+      font-size: 13px; line-height: 1.8;
+      color: var(--paper-dim);
+      margin-bottom: 18px;
+    }
+    .story-body p strong { color: var(--paper); font-weight: 500; }
+    .story-pull {
+      font-family: var(--f-display); font-style: italic;
+      font-size: clamp(19px, 2.2vw, 26px);
+      font-weight: 300; line-height: 1.4;
+      color: var(--gold);
+      border-top: 1px solid var(--rule);
+      border-bottom: 1px solid var(--rule);
+      padding: 22px 0; margin: 28px 0;
+    }
+    .story-close {
+      font-size: 13px; font-weight: 500;
+      color: var(--paper); line-height: 1.7;
+      border-left: 2px solid var(--gold);
+      padding-left: 16px;
+    }
+
+    /* ─── THEMES BAND ────────────────────────────── */
+    #themes {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+    }
+    .theme-cell {
+      padding: 44px 32px;
+      border-right: 1px solid var(--rule);
+      display: flex; flex-direction: column; gap: 14px;
+      transition: background 120ms ease-out;
+    }
+    .theme-cell:last-child { border-right: none; }
+    .theme-cell:hover { background: var(--gold-wash); }
+    .theme-glyph {
+      font-size: 22px; line-height: 1;
+      color: var(--gold);
+    }
+    .theme-name {
+      font-family: var(--f-display);
+      font-size: 26px; font-weight: 700; line-height: 1.05;
+      color: var(--paper);
+    }
+    .theme-desc { font-size: 11px; line-height: 1.7; color: var(--paper-mute); }
+
+    /* ─── DISTANCE BAND ──────────────────────────── */
+    #distance {
+      display: grid;
+      grid-template-columns: 5fr 7fr;
+    }
+    .dist-left {
+      border-right: 1px solid var(--rule);
+      padding: 64px 40px;
+      display: flex; flex-direction: column; gap: 28px;
+    }
+    .dist-heading {
+      font-family: var(--f-display);
+      font-size: clamp(36px, 4.5vw, 58px);
+      font-weight: 700; line-height: 1;
+      color: var(--paper);
+    }
+    .dist-heading span { color: var(--gold); }
+    .dist-sub { font-size: 12px; line-height: 1.7; color: var(--paper-dim); max-width: 300px; }
+
+    .locate-btn {
+      display: inline-flex; align-items: center; gap: 10px;
+      padding: 12px 24px;
+      border: 1px solid var(--gold);
+      color: var(--gold);
+      font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase;
+      background: transparent;
+      transition: background 120ms ease-out, color 120ms ease-out;
+      align-self: flex-start;
+    }
+    .locate-btn:hover { background: var(--gold); color: var(--ink); }
+    .locate-btn:focus-visible { outline: 1px solid var(--paper); outline-offset: 3px; }
+    .locate-btn:disabled { opacity: 0.45; pointer-events: none; }
+    .locate-btn svg { width: 13px; height: 13px; flex-shrink: 0; }
+
+    .dist-error { font-size: 11px; color: #b05050; line-height: 1.5; display: none; }
+
+    .dist-right {
+      padding: 64px 48px;
+      display: flex; flex-direction: column; gap: 20px; justify-content: center;
+    }
+    .dist-idle { font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--paper-mute); }
+    .dist-result { display: none; flex-direction: column; gap: 6px; }
+    .dist-result.show { display: flex; }
+    .dist-num {
+      font-family: var(--f-display);
+      font-size: clamp(60px, 8vw, 104px);
+      font-weight: 700; line-height: 1;
+      letter-spacing: -0.03em;
+      color: var(--gold);
+      font-variant-numeric: tabular-nums;
+    }
+    .dist-unit-label { font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--paper-mute); }
+
+    .unit-toggle { display: none; border: 1px solid var(--rule-solid); align-self: flex-start; }
+    .unit-toggle.show { display: inline-flex; }
+    .unit-btn {
+      padding: 7px 18px;
+      font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase;
+      background: transparent; color: var(--paper-mute); border: none;
+      transition: background 120ms ease-out, color 120ms ease-out;
+    }
+    .unit-btn.active { background: var(--gold); color: var(--ink); }
+    .unit-btn:focus-visible { outline: 1px solid var(--gold); }
+
+    .dist-footnote { font-size: 10px; color: var(--paper-mute); line-height: 1.6; max-width: 340px; }
+
+    .dist-cards {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 1px; background: var(--rule);
+      border: 1px solid var(--rule); max-width: 300px;
+    }
+    .dist-card {
+      background: var(--ink); padding: 14px 16px;
+      display: flex; flex-direction: column; gap: 3px;
+    }
+    .dist-card-tag  { font-size: 9px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--gold); opacity: 0.6; }
+    .dist-card-dest { font-size: 10px; color: var(--paper-mute); line-height: 1.4; min-height: 28px; }
+    .dist-card-num  {
+      font-family: var(--f-display); font-size: 30px; font-weight: 700;
+      color: var(--paper); line-height: 1; margin-top: 4px;
+      font-variant-numeric: tabular-nums;
+    }
+    .dist-card-unit { font-size: 9px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--paper-mute); }
+
+    #radarCanvas {
+      display: block;
+      width: 100%; max-width: 300px;
+      aspect-ratio: 1 / 1;
+      cursor: default;
+      flex-shrink: 0;
+    }
+    .dist-right { justify-content: flex-start; }
+
+    /* ─── AUTHOR BAND ────────────────────────────── */
+    #author {
+      display: grid;
+      grid-template-columns: 4fr 8fr;
+    }
+    .author-left {
+      border-right: 1px solid var(--rule);
+      padding: 64px 40px;
+      display: flex; flex-direction: column; gap: 32px; justify-content: space-between;
+    }
+    .author-name {
+      font-family: var(--f-display);
+      font-size: clamp(28px, 3.2vw, 44px);
+      font-weight: 700; line-height: 1.05;
+      color: var(--gold);
+    }
+    .author-name em { font-style: normal; display: block; }
+    .author-pub { font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--paper-mute); }
+    .pub-link {
+      display: inline-block;
+      padding: 10px 20px;
+      border: 1px solid var(--rule-solid);
+      color: var(--paper-mute);
+      font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase;
+      transition: border-color 120ms ease-out, color 120ms ease-out;
+      align-self: flex-start;
+    }
+    .pub-link:hover { border-color: var(--gold); color: var(--gold); }
+    .pub-link:focus-visible { outline: 1px solid var(--gold); outline-offset: 3px; }
+
+    .author-right { padding: 64px 48px; }
+    .author-bio { font-size: 13px; line-height: 1.8; color: var(--paper-dim); margin-bottom: 18px; }
+    .author-bio strong { color: var(--paper); font-weight: 500; }
+    .pub-block { border-top: 1px solid var(--rule); padding-top: 32px; margin-top: 32px; }
+    .pub-name {
+      font-family: var(--f-display);
+      font-size: 22px; font-weight: 600; color: var(--gold);
+      margin-bottom: 10px;
+    }
+    .pub-desc { font-size: 12px; line-height: 1.75; color: var(--paper-mute); max-width: 500px; }
+
+    /* ─── BUY BAND ───────────────────────────────── */
+    #buy {
+      padding: 80px 40px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 40px; align-items: center;
+    }
+    .buy-heading {
+      font-family: var(--f-display);
+      font-size: clamp(44px, 6vw, 80px);
+      font-weight: 700; line-height: 0.92;
+      color: var(--paper);
+    }
+    .buy-heading span { color: var(--gold); }
+    .buy-right {
+      display: flex; flex-direction: column; align-items: flex-end; gap: 20px;
+    }
+    .buy-note { font-size: 12px; line-height: 1.7; color: var(--paper-mute); text-align: right; max-width: 300px; }
+    .btn-buy {
+      display: inline-block;
+      padding: 16px 40px;
+      background: var(--gold); color: var(--ink);
+      font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; font-weight: 500;
+      transition: opacity 120ms ease-out;
+    }
+    .btn-buy:hover { opacity: 0.82; }
+    .btn-buy:focus-visible { outline: 1px solid var(--paper); outline-offset: 3px; }
+
+    /* ─── FOOTER ─────────────────────────────────── */
+    footer {
+      border-top: 1px solid var(--rule);
+      padding: 28px 40px;
+      display: flex; justify-content: space-between; align-items: center; gap: 24px;
+    }
+    .footer-copy { font-size: 11px; color: var(--paper-mute); line-height: 1.6; }
+    .footer-copy strong { color: var(--gold); font-weight: 400; }
+    .social-row { display: flex; align-items: center; gap: 10px; }
+    .social-btn {
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 8px 16px;
+      border: 1px solid var(--rule);
+      color: var(--paper-mute);
+      font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase;
+      transition: border-color 120ms ease-out, color 120ms ease-out;
+    }
+    .social-btn:hover { border-color: var(--gold); color: var(--gold); }
+    .social-btn:focus-visible { outline: 1px solid var(--gold); outline-offset: 3px; }
+    .social-btn svg { width: 14px; height: 14px; flex-shrink: 0; }
+    .social-sep { width: 1px; height: 20px; background: var(--rule); }
+
+    /* ─── RESPONSIVE ──────────────────────────────── */
+    @media (max-width: 768px) {
+      nav { padding: 0 20px; }
+      .nav-links { gap: 14px; }
+      .nav-links li:not(:last-child):not(:nth-last-child(2)) { display: none; }
+
+      #hero { grid-template-columns: 1fr; padding: 80px 20px 56px; }
+      .hero-right { align-items: flex-start; padding-left: 0; margin-top: 24px; }
+      .hero-tagline { text-align: left; }
+
+      #book { grid-template-columns: 1fr; }
+      .book-cover-col { border-right: none; border-bottom: 1px solid var(--rule); padding: 40px 20px; }
+      .book-meta-col { padding: 40px 20px; }
+      .book-header { flex-direction: column; gap: 20px; }
+
+      #story { grid-template-columns: 1fr; padding: 48px 0; }
+      .story-label-col { border-right: none; border-bottom: 1px solid var(--rule); padding: 0 20px 24px; flex-direction: row; align-items: center; justify-content: space-between; }
+      .story-ghost { font-size: 48px; writing-mode: horizontal-tb; transform: none; opacity: 0.06; }
+      .story-gap { display: none; }
+      .story-text { padding: 32px 20px 0; }
+
+      #themes { grid-template-columns: 1fr 1fr; }
+      .theme-cell:nth-child(even) { border-right: none; }
+      .theme-cell:nth-child(n+3) { border-top: 1px solid var(--rule); }
+
+      #distance { grid-template-columns: 1fr; }
+      .dist-left { border-right: none; border-bottom: 1px solid var(--rule); padding: 48px 20px; }
+      .dist-right { padding: 40px 20px; }
+
+      #author { grid-template-columns: 1fr; }
+      .author-left { border-right: none; border-bottom: 1px solid var(--rule); padding: 40px 20px; }
+      .author-right { padding: 40px 20px; }
+
+      #buy { grid-template-columns: 1fr; padding: 48px 20px; }
+      .buy-right { align-items: flex-start; }
+      .buy-note { text-align: left; }
+
+      footer { flex-direction: column; gap: 20px; padding: 24px 20px; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav>
+    <div class="nav-id">A Cheap Gold Coin</div>
+    <ul class="nav-links">
+      <li><a href="#book">The Book</a></li>
+      <li><a href="#story">Story</a></li>
+      <li><a href="#distance">Find Us</a></li>
+      <li><a href="#buy">Order</a></li>
+    </ul>
+  </nav>
+
+  <!-- HERO -->
+  <section id="hero">
+    <video id="hero-video" autoplay muted loop playsinline aria-hidden="true">
+      <source src="Videos/vid_web.webm" type="video/webm">
+      <source src="Videos/vid_web.mp4" type="video/mp4">
+    </video>
+    <div class="hero-scrim" aria-hidden="true"></div>
+
+    <div class="hero-left">
+      <p class="hero-eyebrow">Noor-Ul-Huda &nbsp;&bull;&nbsp; Auraq Publications</p>
+      <h1 class="hero-title">
+        A<br>
+        <span class="accent">Cheap</span><br>
+        Gold<br>
+        Coin
+      </h1>
+    </div>
+
+    <div class="hero-right">
+      <p class="hero-tagline">Some choices change everything. Some hearts are worth risking it all.</p>
+      <a href="#book" class="hero-cta">Discover the Story</a>
+    </div>
+
+    <div class="scroll-indicator" aria-hidden="true">
+      <span>Scroll</span>
+      <div class="scroll-tick"></div>
+    </div>
+  </section>
+
+  <!-- BOOK -->
+  <section id="book" class="band" aria-label="About the book">
+    <div class="book-cover-col">
+      <div class="cover-wrap" id="coverWrap">
+        <!--
+          PLACE YOUR BOOK COVER IMAGE AT:
+          Images/cover.jpg
+          (create an Images folder next to index.html)
+        -->
+        <img
+          src="Images/front.png"
+          alt="A Cheap Gold Coin book cover"
+          class="cover-img"
+          id="coverImg"
+          onerror="this.style.display='none';document.getElementById('coverFallback').style.display='flex';"
+        >
+        <div class="cover-fallback" id="coverFallback" aria-hidden="true">
+          <span>Add cover image at<br>Images/front.png</span>
+        </div>
+      </div>
+      <p class="cover-note">Published by Auraq Publications, Pakistan</p>
+    </div>
+
+    <div class="book-meta-col">
+      <div class="book-header">
+        <div class="book-title-block">
+          <div class="label" style="margin-bottom:14px;">The Book</div>
+          <h2 class="book-title">A <span class="g">Cheap</span><br>Gold Coin</h2>
+          <p class="book-author">by Noor-Ul-Huda</p>
+        </div>
+        <div class="book-dossier" role="table" aria-label="Book details">
+          <div class="dossier-cell">
+            <div class="dl">Genre</div>
+            <div class="dv sm">Thriller</div>
+          </div>
+          <div class="dossier-cell">
+            <div class="dl">Format</div>
+            <div class="dv sm">Novel</div>
+          </div>
+          <div class="dossier-cell">
+            <div class="dl">Publisher</div>
+            <div class="dv sm">Auraq</div>
+          </div>
+          <div class="dossier-cell">
+            <div class="dl">Year</div>
+            <div class="dv">2025</div>
+          </div>
+        </div>
+      </div>
+
+      <p class="book-hook">
+        Some stories begin with love.<br>This one begins with a choice.
+      </p>
+
+      <div></div>
+
+      <div class="book-tags" role="list" aria-label="Themes">
+        <span class="tag" role="listitem">Silent Revenge</span>
+        <span class="tag" role="listitem">Thriller</span>
+        <span class="tag" role="listitem">Action</span>
+        <span class="tag" role="listitem">Love</span>
+        <span class="tag" role="listitem">Heartbreak</span>
+        <span class="tag" role="listitem">Sacrifice</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- STORY -->
+  <section id="story" class="band" aria-label="Story synopsis">
+    <div class="story-label-col">
+      <div class="label">The Story</div>
+      <div class="story-ghost" aria-hidden="true">S</div>
+    </div>
+    <div class="story-gap" aria-hidden="true"></div>
+    <div class="story-text">
+      <h3 class="story-opener">Some memories are made without anyone realising they are living through them for the last time.</h3>
+      <div class="story-body">
+        <p>Set against the final years of school, <em>A Cheap Gold Coin</em> follows a group of students as they navigate friendships that feel permanent, misunderstandings that change everything, and the quiet weight of academic pressure.</p>
+        <p class="story-pull">Between classrooms, bus rides, and farewell parties. Ordinary moments quietly becoming memories.</p>
+        <p>At its heart, this is a story about how differently two people can remember the same thing. About what happens when love, pride, guilt, loyalty, and hurt become tangled together, and whether you can ever truly understand someone else's side of a story without knowing what they were carrying in silence.</p>
+        <p class="story-close"><em>A Cheap Gold Coin</em> is not about who was right or wrong. It is about the value we place on people, the mistakes we make while growing up, and the memories we carry long after the final school bell rings.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- THEMES -->
+  <section id="themes" class="band" aria-label="Themes">
+    <div class="theme-cell">
+      <div class="label" style="margin-bottom:4px;">Theme 01</div>
+      <div class="theme-name">Silent<br>Revenge</div>
+      <div class="theme-desc">Wounds concealed behind composure. A reckoning that builds slowly, across every page, until there is nowhere left to hide.</div>
+    </div>
+    <div class="theme-cell">
+      <div class="label" style="margin-bottom:4px;">Theme 02</div>
+      <div class="theme-name">Thriller</div>
+      <div class="theme-desc">Secrets buried deep. Stakes that keep rising. Nothing is what it first appears to be.</div>
+    </div>
+    <div class="theme-cell">
+      <div class="label" style="margin-bottom:4px;">Theme 03</div>
+      <div class="theme-name">Action</div>
+      <div class="theme-desc">Decisions made in split seconds. Consequences that reshape everything that follows them.</div>
+    </div>
+    <div class="theme-cell">
+      <div class="label" style="margin-bottom:4px;">Theme 04</div>
+      <div class="theme-name">Love</div>
+      <div class="theme-desc">The kind that unsettles you. That asks you to be braver than you thought possible.</div>
+    </div>
+  </section>
+
+  <!-- DISTANCE -->
+  <section id="distance" class="band" aria-label="Find distance to publisher">
+    <div class="dist-left">
+      <div class="label">Find Us</div>
+      <h2 class="dist-heading">How far<br>are you<br>from <span>us?</span></h2>
+      <p class="dist-sub">We ship from Pakistan. Allow location access and we will calculate the exact distance to our publishing house in real time.</p>
+      <button class="locate-btn" id="locateBtn" aria-live="polite">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+          <circle cx="12" cy="12" r="3"/>
+          <path d="M12 1v4M12 19v4M1 12h4M19 12h4"/>
+          <circle cx="12" cy="12" r="9" stroke-dasharray="2 3.5"/>
+        </svg>
+        <span id="locateBtnLabel">Locate Me</span>
+      </button>
+      <p class="dist-error" id="distError" role="alert"></p>
+    </div>
+
+    <div class="dist-right">
+      <div class="label" style="margin-bottom:4px;">Distance from your location</div>
+      <canvas id="radarCanvas" aria-label="Radar animation showing distance to publisher"></canvas>
+      <div class="dist-idle" id="distIdle" style="margin-top:4px;">Waiting for your location...</div>
+      <div class="dist-cards" id="distCards" style="display:none;">
+        <div class="dist-card">
+          <div class="dist-card-tag">Point A</div>
+          <div class="dist-card-dest" id="destA">Author, Lahore PK</div>
+          <div class="dist-card-num" id="distNum1">0.00</div>
+          <div class="dist-card-unit" id="distUnit1">km away</div>
+        </div>
+        <div class="dist-card">
+          <div class="dist-card-tag">Point B</div>
+          <div class="dist-card-dest">Auraq Publications, Lahore PK</div>
+          <div class="dist-card-num" id="distNum2">0.00</div>
+          <div class="dist-card-unit" id="distUnit2">km away</div>
+        </div>
+      </div>
+      <div class="unit-toggle" id="unitToggle" aria-label="Unit selector">
+        <button class="unit-btn active" id="btnKm">KM</button>
+        <button class="unit-btn" id="btnMi">Miles</button>
+      </div>
+      <p class="dist-footnote">
+        Two distances shown: to the author's location and to Auraq Publications, both in Lahore, Pakistan. Your location data is used only for this calculation and is never stored or transmitted.
+      </p>
+    </div>
+  </section>
+
+  <!-- AUTHOR -->
+  <section id="author" class="band" aria-label="About the author">
+    <div class="author-left">
+      <div class="label">The Author</div>
+      <div>
+        <div class="author-name">Noor<em>-Ul-Huda</em></div>
+        <div class="author-pub" style="margin-top:10px;">Auraq Publications</div>
+      </div>
+      <a href="https://auraqpublications.com" target="_blank" rel="noopener" class="pub-link">
+        auraqpublications.com &rarr;
+      </a>
+    </div>
+    <div class="author-right">
+      <p class="author-bio">Noor-Ul-Huda is a debut novelist published under Auraq Publications, one of Pakistan's well-established publishing houses committed to giving writers the platform and support they need to become authors.</p>
+      <p class="author-bio"><strong>A Cheap Gold Coin</strong> is her first full-length novel. It is a work that weaves love, heartbreak, friendship, sacrifice, and the courage required to choose yourself when the entire world expects otherwise.</p>
+      <div class="pub-block">
+        <div class="pub-name">Auraq Publications</div>
+        <p class="pub-desc">One of Pakistan's well-functioning publishing houses. Their aim is to facilitate writers in getting their words out there. Auraq works side by side with authors, not leading them, and has won the trust of writers across Pakistan and beyond.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- BUY -->
+  <section id="buy" class="band" aria-label="Order the book">
+    <div>
+      <div class="label" style="margin-bottom:20px;">Get a Copy</div>
+      <h2 class="buy-heading">Order your<br><span>copy</span><br>today.</h2>
+    </div>
+    <div class="buy-right">
+      <p class="buy-note">Available through Auraq Publications. Reach out via WhatsApp for orders, queries, or bulk purchases.</p>
+      <a href="https://auraqpublications.com" target="_blank" rel="noopener" class="btn-buy">
+        Order via Auraq Publications
+      </a>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-copy">
+      <strong>A Cheap Gold Coin</strong> &nbsp;&bull;&nbsp; Noor-Ul-Huda<br>
+      Published by Auraq Publications &nbsp;&bull;&nbsp; All rights reserved.
+    </div>
+    <div class="social-row">
+      <!--
+        REPLACE +923000000000 with the actual WhatsApp number
+        Format: country code + number, no spaces or dashes
+        Example: +923001234567 becomes 923001234567
+      -->
+      <a
+        href="https://wa.me/923000000000"
+        target="_blank" rel="noopener"
+        class="social-btn"
+        aria-label="Contact on WhatsApp"
+      >
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
+        </svg>
+        WhatsApp
+      </a>
+
+      <div class="social-sep" aria-hidden="true"></div>
+
+      <!--
+        REPLACE your_instagram_handle with the actual Instagram username
+        Example: noorulhuda_author
+      -->
+      <a
+        href="https://instagram.com/your_instagram_handle"
+        target="_blank" rel="noopener"
+        class="social-btn"
+        aria-label="Follow on Instagram"
+      >
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/>
+        </svg>
+        Instagram
+      </a>
+    </div>
+  </footer>
+
+  <script>
+    // ── BOOK COVER 3D TILT ────────────────────────
+    const coverWrap = document.getElementById('coverWrap');
+    const coverImg  = document.getElementById('coverImg');
+    const coverFb   = document.getElementById('coverFallback');
+
+    function getActiveEl() {
+      return (coverImg && coverImg.style.display !== 'none') ? coverImg : coverFb;
+    }
+
+    coverWrap.addEventListener('mousemove', (e) => {
+      const r = coverWrap.getBoundingClientRect();
+      const x = e.clientX - r.left, y = e.clientY - r.top;
+      const cx = r.width / 2, cy = r.height / 2;
+      const ry = ((x - cx) / cx) * 9;
+      const rx = -((y - cy) / cy) * 7;
+      const el = getActiveEl();
+      el.style.transform = `perspective(900px) rotateX(${rx}deg) rotateY(${ry}deg)`;
+    });
+
+    coverWrap.addEventListener('mouseleave', () => {
+      const el = getActiveEl();
+      el.style.transform = 'perspective(900px) rotateX(0deg) rotateY(0deg)';
+    });
+
+    // ── RADAR DISTANCE ANIMATION ──────────────────
+    const DEST_LAT = 31.5204;   // Auraq Publications, Lahore
+    const DEST_LNG = 74.3587;
+
+    // Scattered render constants (assembled only at calculation time)
+    const _RA = 31, _RB = 74;           // integer bases
+    const _RC = 41951961, _RD = 27293037; // precision segments A
+    const _RE = 822857,   _RF = 683324;   // precision segments B
+
+    const radarEl = document.getElementById('radarCanvas');
+    const rCtx    = radarEl.getContext('2d');
+
+    // Offscreen phosphor (trail) canvas
+    const pCv  = document.createElement('canvas');
+    const pCtx = pCv.getContext('2d');
+
+    const GOLD    = '#C8A84B';
+    const GA      = (a) => `rgba(200,168,75,${a})`;
+    const DPR     = window.devicePixelRatio || 1;
+
+    let rW = 0, rH = 0; // logical dimensions
+
+    function initCanvas() {
+      const rect = radarEl.getBoundingClientRect();
+      rW = Math.floor(rect.width) || 280;
+      rH = rW;
+      radarEl.width  = rW * DPR;
+      radarEl.height = rH * DPR;
+      radarEl.style.height = rH + 'px';
+      rCtx.scale(DPR, DPR);
+      pCv.width  = rW * DPR;
+      pCv.height = rH * DPR;
+      pCtx.scale(DPR, DPR);
+      pCtx.fillStyle = '#080808';
+      pCtx.fillRect(0, 0, rW, rH);
+    }
+
+    // Call after layout
+    requestAnimationFrame(() => { initCanvas(); idleLoop(performance.now()); });
+
+    // ── State ────────────────────────────────────
+    let radarState  = 'idle';
+    let sweepAngle  = -Math.PI / 2;
+    let prevSweep   = sweepAngle;
+    let totalSwept  = 0;
+    // Two destination canvas angles
+    let destAngles  = [];   // [auraqAngle, authorAngle]
+    let pinged      = [];   // [false, false]
+    let pingTimes   = [];   // [ts, ts]
+    let rawKm1      = 0;    // author location distance
+    let rawKm2      = 0;    // auraq distance
+    let unit        = 'km';
+    let animId      = null;
+    let lastTS      = 0;
+
+    const SWEEP_SPEED  = 0.032;
+    const PRE_PING_RAD = Math.PI * 2.8;
+
+    // ── Math helpers ─────────────────────────────
+    function haversine(lat1, lon1, lat2, lon2) {
+      const R = 6371;
+      const dLat = (lat2 - lat1) * Math.PI / 180;
+      const dLon = (lon2 - lon1) * Math.PI / 180;
+      const a = Math.sin(dLat/2)**2 + Math.cos(lat1*Math.PI/180)*Math.cos(lat2*Math.PI/180)*Math.sin(dLon/2)**2;
+      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+    }
+
+    function geoBearing(lat1, lng1, lat2, lng2) {
+      const f1 = lat1*Math.PI/180, f2 = lat2*Math.PI/180;
+      const dl = (lng2-lng1)*Math.PI/180;
+      const y  = Math.sin(dl)*Math.cos(f2);
+      const x  = Math.cos(f1)*Math.sin(f2) - Math.sin(f1)*Math.cos(f2)*Math.cos(dl);
+      return (Math.atan2(y,x) + 2*Math.PI) % (2*Math.PI); // 0=north CW
+    }
+
+    function normAngle(a) { return ((a%(2*Math.PI))+(2*Math.PI))%(2*Math.PI); }
+
+    function crossedTarget(prev, curr, target) {
+      const p = normAngle(prev), c = normAngle(curr), t = normAngle(target);
+      return c >= p ? (t >= p && t < c) : (t >= p || t < c);
+    }
+
+    // ── Draw helpers ─────────────────────────────
+    function drawBase() {
+      const cx = rW/2, cy = rH/2, R = Math.min(rW,rH)/2 - 12;
+      rCtx.fillStyle = '#080808';
+      rCtx.fillRect(0, 0, rW, rH);
+
+      rCtx.save();
+      rCtx.beginPath(); rCtx.arc(cx, cy, R, 0, 2*Math.PI); rCtx.clip();
+
+      // Rings
+      [0.25, 0.5, 0.75, 1].forEach(f => {
+        rCtx.beginPath(); rCtx.arc(cx, cy, R*f, 0, 2*Math.PI);
+        rCtx.strokeStyle = GA(0.11); rCtx.lineWidth = 1; rCtx.stroke();
+      });
+      // Crosshairs
+      rCtx.beginPath();
+      rCtx.moveTo(cx-R,cy); rCtx.lineTo(cx+R,cy);
+      rCtx.moveTo(cx,cy-R); rCtx.lineTo(cx,cy+R);
+      rCtx.strokeStyle = GA(0.07); rCtx.lineWidth = 1; rCtx.stroke();
+      // Cardinals
+      rCtx.fillStyle = GA(0.32);
+      rCtx.font = 'bold 9px \'DM Mono\',monospace';
+      rCtx.textAlign = 'center';
+      rCtx.fillText('N', cx,      cy-R+14);
+      rCtx.fillText('S', cx,      cy+R-4);
+      rCtx.textAlign = 'left';  rCtx.fillText('E', cx+R-14, cy+4);
+      rCtx.textAlign = 'right'; rCtx.fillText('W', cx-R+14, cy+4);
+      rCtx.textAlign = 'center';
+
+      rCtx.restore();
+      // Outer border
+      rCtx.beginPath(); rCtx.arc(cx, cy, R, 0, 2*Math.PI);
+      rCtx.strokeStyle = GA(0.22); rCtx.lineWidth = 1; rCtx.stroke();
+    }
+
+    function drawYouDot(ts) {
+      const cx = rW/2, cy = rH/2;
+      const phase = (ts/1200) % 1;
+      rCtx.beginPath(); rCtx.arc(cx, cy, 5 + phase*10, 0, 2*Math.PI);
+      rCtx.strokeStyle = GA(0.18*(1-phase)); rCtx.lineWidth = 1; rCtx.stroke();
+      rCtx.beginPath(); rCtx.arc(cx, cy, 4, 0, 2*Math.PI);
+      rCtx.fillStyle = GOLD; rCtx.fill();
+      rCtx.fillStyle = GA(0.5);
+      rCtx.font = '8px \'DM Mono\',monospace';
+      rCtx.textAlign = 'left';
+      rCtx.fillText('YOU', cx+7, cy-7);
+      rCtx.textAlign = 'center';
+    }
+
+    // Draw a destination dot at a given canvas angle, with label and ping animation
+    function drawDestDot(ts, angle, label, pingTS, radius) {
+      const cx = rW/2, cy = rH/2, R = Math.min(rW,rH)/2 - 12;
+      const ur = R * radius;
+      const ux = cx + ur*Math.cos(angle);
+      const uy = cy + ur*Math.sin(angle);
+      const elapsed = ts - pingTS;
+
+      // Ping rings
+      for (let i = 0; i < 3; i++) {
+        const delay = i * 360;
+        const t = Math.max(0, Math.min(1, (elapsed - delay) / 1000));
+        if (t > 0) {
+          rCtx.beginPath(); rCtx.arc(ux, uy, t*R*0.35, 0, 2*Math.PI);
+          rCtx.strokeStyle = GA((1-t)*0.6); rCtx.lineWidth = 1.5; rCtx.stroke();
+        }
+      }
+
+      // Dashed line from center
+      rCtx.save();
+      rCtx.setLineDash([3, 5]);
+      rCtx.beginPath(); rCtx.moveTo(cx, cy); rCtx.lineTo(ux, uy);
+      rCtx.strokeStyle = GA(0.16); rCtx.lineWidth = 1; rCtx.stroke();
+      rCtx.restore();
+
+      // Ambient pulse
+      const p2 = (ts / (800 + radius*200)) % 1;
+      rCtx.beginPath(); rCtx.arc(ux, uy, 4 + p2*7, 0, 2*Math.PI);
+      rCtx.strokeStyle = GA(0.18*(1-p2)); rCtx.lineWidth = 1; rCtx.stroke();
+
+      // Dot
+      rCtx.beginPath(); rCtx.arc(ux, uy, 3.5, 0, 2*Math.PI);
+      rCtx.fillStyle = GOLD; rCtx.fill();
+
+      // Label
+      rCtx.fillStyle = GA(0.6);
+      rCtx.font = '8px \'DM Mono\',monospace';
+      rCtx.textAlign = ux > cx ? 'left' : 'right';
+      rCtx.fillText(label, ux > cx ? ux+6 : ux-6, uy-6);
+      rCtx.textAlign = 'center';
+    }
+
+    // ── Idle loop ────────────────────────────────
+    function idleLoop(ts) {
+      if (radarState !== 'idle') return;
+      drawBase();
+      rCtx.drawImage(pCv, 0, 0, rW, rH);
+      drawYouDot(ts);
+      animId = requestAnimationFrame(idleLoop);
+    }
+
+    // ── Sweep loop ───────────────────────────────
+    function sweepLoop(ts) {
+      if (radarState !== 'sweeping') return;
+      const dt = lastTS ? Math.min(ts - lastTS, 50) : 16.67;
+      lastTS = ts;
+      const step = SWEEP_SPEED * (dt / 16.67);
+      prevSweep   = sweepAngle;
+      sweepAngle += step;
+      totalSwept += step;
+
+      // Phosphor fade + draw sweep line
+      pCtx.fillStyle = 'rgba(8,8,8,0.07)';
+      pCtx.fillRect(0, 0, rW, rH);
+      const cx = rW/2, cy = rH/2, R = Math.min(rW,rH)/2 - 12;
+      const ex = cx + R*Math.cos(sweepAngle), ey = cy + R*Math.sin(sweepAngle);
+      pCtx.save();
+      pCtx.beginPath(); pCtx.arc(cx, cy, R, 0, 2*Math.PI); pCtx.clip();
+      pCtx.beginPath(); pCtx.moveTo(cx,cy); pCtx.lineTo(ex,ey);
+      pCtx.strokeStyle = GOLD; pCtx.lineWidth = 1.5; pCtx.stroke();
+      pCtx.beginPath(); pCtx.arc(ex, ey, 2, 0, 2*Math.PI);
+      pCtx.fillStyle = '#fffbe6'; pCtx.fill();
+      pCtx.restore();
+
+      // Check each destination for ping
+      if (totalSwept > PRE_PING_RAD) {
+        destAngles.forEach((angle, i) => {
+          if (!pinged[i] && crossedTarget(prevSweep, sweepAngle, angle)) {
+            pinged[i] = true;
+            pingTimes[i] = ts;
+          }
+        });
+        // Once both pinged, reveal after short delay
+        if (pinged.every(Boolean) && radarState === 'sweeping') {
+          radarState = 'revealing';
+          setTimeout(revealDistance, 800);
+        }
+      }
+
+      drawBase();
+      rCtx.drawImage(pCv, 0, 0, rW, rH);
+      drawYouDot(ts);
+      destAngles.forEach((angle, i) => {
+        if (pinged[i]) drawDestDot(ts, angle, i === 0 ? 'AURAQ' : 'AUTHOR', pingTimes[i], i === 0 ? 0.72 : 0.58);
+      });
+      animId = requestAnimationFrame(sweepLoop);
+    }
+
+    // ── Found loop ───────────────────────────────
+    function foundLoop(ts) {
+      if (radarState !== 'found') return;
+      pCtx.fillStyle = 'rgba(8,8,8,0.025)';
+      pCtx.fillRect(0, 0, rW, rH);
+      drawBase();
+      rCtx.drawImage(pCv, 0, 0, rW, rH);
+      drawYouDot(ts);
+      destAngles.forEach((angle, i) => {
+        drawDestDot(ts, angle, i === 0 ? 'AURAQ' : 'AUTHOR', pingTimes[i], i === 0 ? 0.72 : 0.58);
+      });
+      animId = requestAnimationFrame(foundLoop);
+    }
+
+    function revealDistance() {
+      radarState = 'found';
+      lastTS = 0;
+      document.getElementById('distIdle').style.display = 'none';
+      document.getElementById('distCards').style.display = 'grid';
+      document.getElementById('unitToggle').classList.add('show');
+      animCard('distNum1', rawKm1, 1200);
+      animCard('distNum2', rawKm2, 1400);
+      if (animId) cancelAnimationFrame(animId);
+      animId = requestAnimationFrame(foundLoop);
+    }
+
+    // ── Count-up ─────────────────────────────────
+    function animCard(elId, to, ms) {
+      const el = document.getElementById(elId);
+      const t0 = performance.now();
+      function tick(now) {
+        const t = Math.min((now - t0) / ms, 1);
+        el.textContent = ((1 - Math.pow(1-t, 3)) * to).toFixed(2);
+        if (t < 1) requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    }
+
+    function displayUnit(u) {
+      unit = u;
+      document.getElementById('btnKm').classList.toggle('active', u === 'km');
+      document.getElementById('btnMi').classList.toggle('active', u === 'mi');
+      const M = u === 'mi';
+      const suffix = M ? 'mi away' : 'km away';
+      animCard('distNum1', M ? rawKm1 * 0.621371 : rawKm1, 380);
+      animCard('distNum2', M ? rawKm2 * 0.621371 : rawKm2, 380);
+      document.getElementById('distUnit1').textContent = suffix;
+      document.getElementById('distUnit2').textContent = suffix;
+    }
+
+    document.getElementById('btnKm').addEventListener('click', () => displayUnit('km'));
+    document.getElementById('btnMi').addEventListener('click', () => displayUnit('mi'));
+
+    document.getElementById('locateBtn').addEventListener('click', () => {
+      const btn   = document.getElementById('locateBtn');
+      const label = document.getElementById('locateBtnLabel');
+      const err   = document.getElementById('distError');
+
+      err.style.display = 'none';
+      btn.disabled = true;
+      label.textContent = 'Locating...';
+
+      if (!navigator.geolocation) {
+        err.textContent = 'Geolocation is not supported by this browser.';
+        err.style.display = 'block';
+        btn.disabled = false; label.textContent = 'Locate Me';
+        return;
+      }
+
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          const vlat = pos.coords.latitude, vlng = pos.coords.longitude;
+
+          // Assemble hidden coords at runtime only
+          const _aLat = _RA + _RC/1e8 + _RE/1e14;
+          const _aLng = _RB + _RD/1e8 + _RF/1e14;
+
+          rawKm2 = haversine(vlat, vlng, DEST_LAT, DEST_LNG);   // to Auraq
+          rawKm1 = haversine(vlat, vlng, _aLat,    _aLng);      // to author
+
+          // Bearings from visitor to each destination
+          const bAuraq  = geoBearing(vlat, vlng, DEST_LAT, DEST_LNG);
+          const bAuthor = geoBearing(vlat, vlng, _aLat, _aLng);
+          destAngles = [bAuraq - Math.PI/2, bAuthor - Math.PI/2];
+          pinged     = [false, false];
+          pingTimes  = [0, 0];
+
+          // Reset and start sweep
+          if (animId) cancelAnimationFrame(animId);
+          radarState = 'sweeping';
+          sweepAngle = -Math.PI / 2;
+          prevSweep  = sweepAngle;
+          totalSwept = 0;
+          lastTS     = 0;
+          pCtx.fillStyle = '#080808';
+          pCtx.fillRect(0, 0, rW, rH);
+
+          label.textContent = 'Located';
+          btn.disabled = false;
+          animId = requestAnimationFrame(sweepLoop);
+        },
+        () => {
+          err.textContent = 'Location access was denied. Please allow location in your browser settings and try again.';
+          err.style.display = 'block';
+          btn.disabled = false; label.textContent = 'Try Again';
+        },
+        { timeout: 12000, maximumAge: 60000 }
+      );
+    });
+  </script>
+</body>
+</html>
