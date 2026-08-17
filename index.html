@@ -564,6 +564,112 @@
       .buy-note { text-align: left; }
 
       footer { flex-direction: column; gap: 20px; padding: 24px 20px; text-align: center; }
+
+    }
+  </style>
+
+  <style>
+    /* ── CHARACTERS ──────────────────────────────── */
+    #characters { border-bottom: 1px solid var(--rule); overflow: hidden; }
+
+    .char-header {
+      display: flex; align-items: baseline; justify-content: space-between;
+      padding: 32px 40px 20px;
+      border-bottom: 1px solid var(--rule);
+    }
+    .char-counter {
+      font-family: var(--f-mono); font-size: 11px;
+      color: var(--gold); letter-spacing: 0.12em;
+    }
+
+    .char-viewer {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      min-height: 520px;
+    }
+
+    /* Image side */
+    .char-img-wrap {
+      position: relative; overflow: hidden;
+      border-right: 1px solid var(--rule);
+    }
+    .char-img-inner {
+      width: 100%; height: 100%;
+      transition: opacity 0.4s ease, transform 0.4s cubic-bezier(.25,.46,.45,.94);
+    }
+    .char-img-inner.leaving {
+      opacity: 0; transform: translateX(-18px);
+    }
+    .char-img-inner.entering {
+      opacity: 0; transform: translateX(18px);
+    }
+    .char-img-inner img {
+      width: 100%; height: 100%;
+      object-fit: cover; object-position: top center;
+      display: block; filter: grayscale(10%) brightness(0.82);
+    }
+    .char-img-vignette {
+      position: absolute; inset: 0;
+      background: linear-gradient(to right, transparent 60%, var(--ink) 100%);
+      pointer-events: none;
+    }
+
+    /* Info side */
+    .char-info {
+      padding: 48px 48px 40px 44px;
+      display: flex; flex-direction: column; gap: 28px;
+      transition: opacity 0.35s ease, transform 0.35s cubic-bezier(.25,.46,.45,.94);
+    }
+    .char-info.leaving  { opacity: 0; transform: translateX(18px); }
+    .char-info.entering { opacity: 0; transform: translateX(-18px); }
+
+    .char-info-top { display: flex; flex-direction: column; gap: 6px; }
+    .char-info-tag {
+      font-size: 9px; letter-spacing: 0.22em; text-transform: uppercase;
+      color: var(--gold); opacity: 0.7;
+    }
+    .char-info-name {
+      font-family: var(--f-display);
+      font-size: clamp(36px, 4.5vw, 60px);
+      font-weight: 700; color: var(--paper); line-height: 1;
+    }
+    .char-info-nick {
+      font-size: 12px; letter-spacing: 0.06em;
+      color: var(--gold); font-style: italic;
+    }
+    .char-info-rule { width: 40px; height: 1px; background: var(--gold); opacity: 0.35; }
+
+    /* Traits */
+    .char-traits { display: flex; flex-direction: column; gap: 12px; }
+    .char-trait { display: flex; gap: 14px; align-items: flex-start; }
+    .char-trait-label {
+      font-size: 8px; letter-spacing: 0.2em; text-transform: uppercase;
+      color: var(--gold); opacity: 0.55; min-width: 58px;
+      padding-top: 2px; flex-shrink: 0;
+    }
+    .char-trait-val { font-size: 11px; color: var(--paper-mute); line-height: 1.6; }
+
+    /* Arrow nav */
+    .char-nav { display: flex; gap: 12px; margin-top: auto; padding-top: 8px; }
+    .char-arrow {
+      background: none; border: 1px solid var(--rule);
+      color: var(--gold); width: 52px; height: 36px;
+      cursor: pointer; display: flex; align-items: center; justify-content: center;
+      transition: border-color 0.2s, background 0.2s, transform 0.15s;
+    }
+    .char-arrow svg { width: 40px; height: 24px; display: block; }
+    .char-arrow:hover {
+      border-color: var(--gold); background: rgba(200,168,75,0.07);
+      transform: scaleX(1.06);
+    }
+    .char-arrow:disabled { opacity: 0.25; pointer-events: none; }
+
+    @media (max-width: 768px) {
+      .char-header { padding: 24px 20px 16px; }
+      .char-viewer { grid-template-columns: 1fr; min-height: auto; }
+      .char-img-wrap { height: 300px; border-right: none; border-bottom: 1px solid var(--rule); }
+      .char-img-vignette { background: linear-gradient(to bottom, transparent 60%, var(--ink) 100%); }
+      .char-info { padding: 28px 20px 32px; }
     }
   </style>
 </head>
@@ -715,6 +821,47 @@
       <div class="label" style="margin-bottom:4px;">Theme 04</div>
       <div class="theme-name">Love</div>
       <div class="theme-desc">The kind that unsettles you. That asks you to be braver than you thought possible.</div>
+    </div>
+  </section>
+
+  <!-- CHARACTERS -->
+  <section id="characters" aria-label="Characters">
+    <div class="char-header">
+      <div class="label">The Characters</div>
+      <div class="char-counter"><span id="charCurrent">01</span> / 03</div>
+    </div>
+
+    <div class="char-viewer">
+      <!-- Image side -->
+      <div class="char-img-wrap">
+        <div class="char-img-inner" id="charImgInner">
+          <img id="charImg" src="Images/noor.jpg" alt="Noor">
+        </div>
+        <div class="char-img-vignette"></div>
+      </div>
+
+      <!-- Info side -->
+      <div class="char-info" id="charInfo">
+        <div class="char-info-top">
+          <div class="char-info-tag" id="charTag">Character 01</div>
+          <div class="char-info-name" id="charName">Noor</div>
+          <div class="char-info-nick" id="charNick">"Bhondu"</div>
+        </div>
+        <div class="char-info-rule"></div>
+        <div class="char-traits" id="charTraits"></div>
+        <div class="char-nav">
+          <button class="char-arrow char-prev" id="charPrev" aria-label="Previous character">
+            <svg viewBox="0 0 40 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M40 12H2M2 12L13 2M2 12L13 22" stroke="currentColor" stroke-width="1.5"/>
+            </svg>
+          </button>
+          <button class="char-arrow char-next" id="charNext" aria-label="Next character">
+            <svg viewBox="0 0 40 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M0 12H38M38 12L27 2M38 12L27 22" stroke="currentColor" stroke-width="1.5"/>
+            </svg>
+          </button>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -1206,6 +1353,110 @@
         { timeout: 12000, maximumAge: 60000 }
       );
     });
+  </script>
+
+  <script>
+    // ── CHARACTER SLIDESHOW ───────────────────────
+    const charData = [
+      {
+        tag: 'Character 01', name: 'Noor', nick: '"Bhondu"',
+        img: 'Images/noor.jpg',
+        traits: [
+          { label: 'Height',  val: "5'4" },
+          { label: 'Look',    val: 'Dusky skin, average build' },
+          { label: 'Role',    val: 'English Debate President' },
+          { label: 'Also',    val: 'School host' },
+          { label: 'Note',    val: 'The one who carries this story.' },
+        ]
+      },
+      {
+        tag: 'Character 02', name: 'Manahil', nick: '"Kamini"',
+        img: 'Images/minahil.jpg',
+        traits: [
+          { label: 'Height',    val: "5'6" },
+          { label: 'Look',      val: 'Fair skin, colored eyes, slim figure' },
+          { label: 'Known for', val: "Stole a senior's boyfriend. Unbothered." },
+          { label: 'Vibe',      val: 'Acts like the world owes her something.' },
+        ]
+      },
+      {
+        tag: 'Character 03', name: 'Azhar Khokhar', nick: '"The Playboy"',
+        img: 'Images/azhar.jpg',
+        traits: [
+          { label: 'Height',     val: "5'8" },
+          { label: 'Look',       val: 'Dusky skin, slightly bearded' },
+          { label: 'Background', val: 'Son of a political figure. Old money.' },
+          { label: 'Vibe',       val: 'Attitude for no reason. New girl every week.' },
+        ]
+      }
+    ];
+
+    let charIdx = 0;
+    let charAnimating = false;
+
+    function renderChar(idx) {
+      const c = charData[idx];
+      document.getElementById('charTag').textContent  = c.tag;
+      document.getElementById('charName').textContent = c.name;
+      document.getElementById('charNick').textContent = c.nick;
+      document.getElementById('charImg').src = c.img;
+      document.getElementById('charImg').alt = c.name;
+      document.getElementById('charTraits').innerHTML = c.traits.map(t =>
+        `<div class="char-trait">
+          <div class="char-trait-label">${t.label}</div>
+          <div class="char-trait-val">${t.val}</div>
+        </div>`
+      ).join('');
+      document.getElementById('charCurrent').textContent = String(idx + 1).padStart(2, '0');
+      document.getElementById('charPrev').disabled = idx === 0;
+      document.getElementById('charNext').disabled = idx === charData.length - 1;
+    }
+
+    function goChar(dir) {
+      if (charAnimating) return;
+      const next = charIdx + dir;
+      if (next < 0 || next >= charData.length) return;
+      charAnimating = true;
+
+      const imgInner = document.getElementById('charImgInner');
+      const info     = document.getElementById('charInfo');
+
+      // Slide out
+      imgInner.classList.add('leaving');
+      info.classList.add('leaving');
+
+      setTimeout(() => {
+        charIdx = next;
+        renderChar(charIdx);
+
+        // Snap to entering state, then animate in
+        imgInner.classList.remove('leaving');
+        info.classList.remove('leaving');
+        imgInner.classList.add('entering');
+        info.classList.add('entering');
+
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+          imgInner.classList.remove('entering');
+          info.classList.remove('entering');
+          setTimeout(() => { charAnimating = false; }, 400);
+        }));
+      }, 380);
+    }
+
+    document.getElementById('charPrev').addEventListener('click', () => goChar(-1));
+    document.getElementById('charNext').addEventListener('click', () => goChar(1));
+
+    // Swipe support for mobile
+    let touchStartX = 0;
+    document.getElementById('characters').addEventListener('touchstart', e => {
+      touchStartX = e.touches[0].clientX;
+    }, { passive: true });
+    document.getElementById('characters').addEventListener('touchend', e => {
+      const dx = e.changedTouches[0].clientX - touchStartX;
+      if (Math.abs(dx) > 50) goChar(dx < 0 ? 1 : -1);
+    }, { passive: true });
+
+    renderChar(0);
   </script>
 </body>
 </html>
