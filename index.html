@@ -607,6 +607,7 @@
       width: 100%; height: 100%;
       object-fit: cover; object-position: top center;
       display: block; filter: grayscale(10%) brightness(0.82);
+      -webkit-user-drag: none; user-select: none; pointer-events: none;
     }
     .char-img-vignette {
       position: absolute; inset: 0;
@@ -649,20 +650,18 @@
     }
     .char-trait-val { font-size: 11px; color: var(--paper-mute); line-height: 1.6; }
 
-    /* Arrow nav */
-    .char-nav { display: flex; gap: 12px; margin-top: auto; padding-top: 8px; }
-    .char-arrow {
-      background: none; border: 1px solid var(--rule);
-      color: var(--gold); width: 52px; height: 36px;
-      cursor: pointer; display: flex; align-items: center; justify-content: center;
-      transition: border-color 0.2s, background 0.2s, transform 0.15s;
+    /* Dots nav */
+    .char-dots { display: flex; gap: 8px; margin-top: auto; padding-top: 8px; }
+    .char-dot {
+      width: 20px; height: 2px; background: var(--rule);
+      transition: background 0.3s, width 0.3s;
+      cursor: pointer;
     }
-    .char-arrow svg { width: 40px; height: 24px; display: block; }
-    .char-arrow:hover {
-      border-color: var(--gold); background: rgba(200,168,75,0.07);
-      transform: scaleX(1.06);
-    }
-    .char-arrow:disabled { opacity: 0.25; pointer-events: none; }
+    .char-dot.active { background: var(--gold); width: 36px; }
+
+    /* Drag cursor on viewer */
+    .char-viewer { cursor: grab; user-select: none; -webkit-user-select: none; }
+    .char-viewer.dragging { cursor: grabbing; }
 
     @media (max-width: 768px) {
       .char-header { padding: 24px 20px 16px; }
@@ -835,7 +834,7 @@
       <!-- Image side -->
       <div class="char-img-wrap">
         <div class="char-img-inner" id="charImgInner">
-          <img id="charImg" src="Images/noor.jpg" alt="Noor">
+          <img id="charImg" src="Images/noor.jpg" alt="Noor" draggable="false">
         </div>
         <div class="char-img-vignette"></div>
       </div>
@@ -849,18 +848,7 @@
         </div>
         <div class="char-info-rule"></div>
         <div class="char-traits" id="charTraits"></div>
-        <div class="char-nav">
-          <button class="char-arrow char-prev" id="charPrev" aria-label="Previous character">
-            <svg viewBox="0 0 40 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path d="M40 12H2M2 12L13 2M2 12L13 22" stroke="currentColor" stroke-width="1.5"/>
-            </svg>
-          </button>
-          <button class="char-arrow char-next" id="charNext" aria-label="Next character">
-            <svg viewBox="0 0 40 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path d="M0 12H38M38 12L27 2M38 12L27 22" stroke="currentColor" stroke-width="1.5"/>
-            </svg>
-          </button>
-        </div>
+        <div class="char-dots" id="charDots"></div>
       </div>
     </div>
   </section>
@@ -1408,8 +1396,10 @@
         </div>`
       ).join('');
       document.getElementById('charCurrent').textContent = String(idx + 1).padStart(2, '0');
-      document.getElementById('charPrev').disabled = idx === 0;
-      document.getElementById('charNext').disabled = idx === charData.length - 1;
+      // Update dots
+      document.querySelectorAll('.char-dot').forEach((d, i) => {
+        d.classList.toggle('active', i === idx);
+      });
     }
 
     function goChar(dir) {
@@ -1443,18 +1433,41 @@
       }, 380);
     }
 
-    document.getElementById('charPrev').addEventListener('click', () => goChar(-1));
-    document.getElementById('charNext').addEventListener('click', () => goChar(1));
+    // Build dots
+    const dotsEl = document.getElementById('charDots');
+    charData.forEach((_, i) => {
+      const d = document.createElement('div');
+      d.className = 'char-dot' + (i === 0 ? ' active' : '');
+      d.addEventListener('click', () => { if (i !== charIdx) goChar(i - charIdx); });
+      dotsEl.appendChild(d);
+    });
 
-    // Swipe support for mobile
+    const viewer = document.getElementById('characters');
+
+    // Touch swipe
     let touchStartX = 0;
-    document.getElementById('characters').addEventListener('touchstart', e => {
+    viewer.addEventListener('touchstart', e => {
       touchStartX = e.touches[0].clientX;
     }, { passive: true });
-    document.getElementById('characters').addEventListener('touchend', e => {
+    viewer.addEventListener('touchend', e => {
       const dx = e.changedTouches[0].clientX - touchStartX;
-      if (Math.abs(dx) > 50) goChar(dx < 0 ? 1 : -1);
+      if (Math.abs(dx) > 48) goChar(dx < 0 ? 1 : -1);
     }, { passive: true });
+
+    // Mouse drag
+    let mouseStartX = 0, mouseDragging = false;
+    viewer.addEventListener('mousedown', e => {
+      mouseStartX = e.clientX;
+      mouseDragging = true;
+      viewer.classList.add('dragging');
+    });
+    window.addEventListener('mouseup', e => {
+      if (!mouseDragging) return;
+      mouseDragging = false;
+      viewer.classList.remove('dragging');
+      const dx = e.clientX - mouseStartX;
+      if (Math.abs(dx) > 48) goChar(dx < 0 ? 1 : -1);
+    });
 
     renderChar(0);
   </script>
